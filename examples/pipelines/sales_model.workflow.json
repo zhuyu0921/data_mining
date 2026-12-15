@@ -1,0 +1,48 @@
+{
+  "id": "example-sales-workflow",
+  "version": "1.0.0",
+  "nodes": [
+    {
+      "id": "load",
+      "operator_id": "sample.load",
+      "operator_version": "1.0.0",
+      "parameters": {
+        "csv_path": "examples/data/sales.csv"
+      }
+    },
+    {
+      "id": "filter",
+      "operator_id": "sample.filter",
+      "operator_version": "1.0.0",
+      "parameters": {
+        "column": "amount",
+        "op": "gte",
+        "value": 100
+      }
+    },
+    {
+      "id": "group",
+      "operator_id": "sample.group_by",
+      "operator_version": "1.0.0",
+      "parameters": {
+        "group_by": "region",
+        "agg_column": "amount",
+        "agg": "sum"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source_node": "load",
+      "source_port": "table",
+      "target_node": "filter",
+      "target_port": "table"
+    },
+    {
+      "source_node": "filter",
+      "source_port": "table",
+      "target_node": "group",
+      "target_port": "table"
+    }
+  ]
+}

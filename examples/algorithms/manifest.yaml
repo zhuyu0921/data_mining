@@ -1,0 +1,22 @@
+id: dm_example_ops.scale_column
+version: "0.1.0"
+display_name: Scale Numeric Column
+entry_point: dm_example_ops.ops:scale_column
+inputs:
+  - name: table
+    data_type: table
+    required: true
+outputs:
+  - name: table
+    data_type: table
+    required: true
+parameters:
+  type: object
+  properties:
+    column:
+      type: string
+    factor:
+      type: number
+  required:
+    - column
+    - factor

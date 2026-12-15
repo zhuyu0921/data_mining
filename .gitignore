@@ -1,0 +1,48 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+output/acceptance/docker-data/
+output/
+docs/superpowers/
+.codex/
+.claude/
+.npmrc
+.pypirc
+*.pem
+*.key
+*.p12
+*.pfx
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+*.egg-info/
+dist/
+build/
+
+# Node
+node_modules/
+*.tsbuildinfo
+coverage/
+htmlcov/
+.coverage*
+jupyterlab/extension/lib/
+jupyterlab/extension/dm-platform-sql-workbench/
+
+# Offline bundle artifacts & local runtime storage
+dist/
+bundles/
+data/
+
+# OS and editor
+.DS_Store
+*.swp

@@ -1,0 +1,36 @@
+{
+  "doc_type": "pipeline",
+  "version": "3.0",
+  "json_schema": "http://api.dataplatform.ibm.com/schemas/common-pipeline/pipeline-flow/pipeline-flow-v3-schema.json",
+  "id": "sales-elyra-local-pipeline",
+  "primary_pipeline": "primary",
+  "pipelines": [
+    {
+      "id": "primary",
+      "nodes": [
+        {
+          "id": "eda-node",
+          "type": "execution_node",
+          "op": "execute-notebook-node",
+          "app_data": {
+            "component_parameters": {
+              "filename": "../notebooks/sales_eda.ipynb",
+              "runtime_image": "local",
+              "env_vars": [],
+              "include_subdirectories": false,
+              "outputs": []
+            },
+            "ui_data": {
+              "label": "Sales EDA Notebook"
+            }
+          }
+        }
+      ],
+      "app_data": {
+        "name": "sales_elyra",
+        "runtime": "local",
+        "version": 8
+      }
+    }
+  ]
+}

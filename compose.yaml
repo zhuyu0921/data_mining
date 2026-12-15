@@ -1,0 +1,156 @@
+services:
+  api:
+    image: ${PLATFORM_API_IMAGE:-dm-platform-api:latest}
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    environment:
+      DATABASE_HOST: postgres
+      DATABASE_PORT: "5432"
+      DATABASE_NAME: ${POSTGRES_DB:-dm}
+      DATABASE_USER: ${POSTGRES_USER:-dm}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      STORAGE_ROOT: /var/lib/dm-platform
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      HUB_INTERNAL_URL: http://hub:8081
+      HUB_PUBLIC_URL: ${HUB_PUBLIC_URL:?Set HUB_PUBLIC_URL in .env}
+      JUPYTERHUB_API_TOKEN: ${JUPYTERHUB_SERVICE_TOKEN:-}
+      AIRFLOW_API_URL: http://airflow-webserver:8080
+      AIRFLOW_API_USER: ${AIRFLOW_API_USER:?Set AIRFLOW_API_USER in .env}
+      AIRFLOW_API_PASSWORD: ${AIRFLOW_API_PASSWORD:?Set AIRFLOW_API_PASSWORD in .env}
+    volumes:
+      - ${PLATFORM_DATA_HOST_PATH:?Set PLATFORM_DATA_HOST_PATH to an absolute host path in .env}:/var/lib/dm-platform
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  hub:
+    image: ${PLATFORM_HUB_IMAGE:-dm-platform-hub:latest}
+    build:
+      context: .
+      dockerfile: docker/hub.Dockerfile
+    environment:
+      JUPYTERHUB_CRYPT_KEY: ${JUPYTERHUB_CRYPT_KEY:?Set JUPYTERHUB_CRYPT_KEY in .env}
+      JUPYTERHUB_SERVICE_TOKEN: ${JUPYTERHUB_SERVICE_TOKEN:?Set JUPYTERHUB_SERVICE_TOKEN in .env}
+      HUB_ADMIN_USERS: ${HUB_ADMIN_USERS:?Set HUB_ADMIN_USERS in .env}
+      HUB_PUBLIC_URL: ${HUB_PUBLIC_URL:?Set HUB_PUBLIC_URL in .env}
+      DOCKER_NOTEBOOK_IMAGE: ${DOCKER_NOTEBOOK_IMAGE:-dm-platform-user:latest}
+      DOCKER_NETWORK_NAME: ${DOCKER_NETWORK_NAME:-dm-platform}
+      ENTERPRISE_GATEWAY_URL: http://enterprise-gateway:8888
+      PLATFORM_DATA_HOST_PATH: ${PLATFORM_DATA_HOST_PATH:?Set PLATFORM_DATA_HOST_PATH to an absolute host path in .env}
+      PLATFORM_API_INTERNAL_URL: http://api:8000
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - hub_data:/srv/jupyterhub
+    ports:
+      - "8000:8000"
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/hub/login')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  airflow-webserver:
+    image: ${PLATFORM_AIRFLOW_WEBSERVER_IMAGE:-dm-platform-airflow-webserver:latest}
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
+    command: webserver
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__API__AUTH_BACKENDS: airflow.api.auth.backend.basic_auth
+      AIRFLOW__WEBSERVER__WORKERS: "2"
+      AIRFLOW__WEBSERVER__WEB_SERVER_MASTER_TIMEOUT: "300"
+      AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:?Set AIRFLOW_FERNET_KEY in .env}
+      AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_WEBSERVER_SECRET_KEY:?Set AIRFLOW_WEBSERVER_SECRET_KEY in .env}
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:-dm}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/airflow
+      PLATFORM_API_INTERNAL_URL: http://api:8000
+      PLATFORM_RUNNER_TOKEN: ${JUPYTERHUB_SERVICE_TOKEN:?Set JUPYTERHUB_SERVICE_TOKEN in .env}
+      PLATFORM_SCHEDULES_FILE: /var/lib/dm-platform/airflow/schedules.json
+    volumes:
+      - ${PLATFORM_DATA_HOST_PATH:?Set PLATFORM_DATA_HOST_PATH to an absolute host path in .env}:/var/lib/dm-platform:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  airflow-scheduler:
+    image: ${PLATFORM_AIRFLOW_SCHEDULER_IMAGE:-dm-platform-airflow-scheduler:latest}
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
+    command: scheduler
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__API__AUTH_BACKENDS: airflow.api.auth.backend.basic_auth
+      AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:?Set AIRFLOW_FERNET_KEY in .env}
+      AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_WEBSERVER_SECRET_KEY:?Set AIRFLOW_WEBSERVER_SECRET_KEY in .env}
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:-dm}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/airflow
+      PLATFORM_API_INTERNAL_URL: http://api:8000
+      PLATFORM_RUNNER_TOKEN: ${JUPYTERHUB_SERVICE_TOKEN:?Set JUPYTERHUB_SERVICE_TOKEN in .env}
+      PLATFORM_SCHEDULES_FILE: /var/lib/dm-platform/airflow/schedules.json
+    volumes:
+      - ${PLATFORM_DATA_HOST_PATH:?Set PLATFORM_DATA_HOST_PATH to an absolute host path in .env}:/var/lib/dm-platform:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+  enterprise-gateway:
+    image: elyra/enterprise-gateway:3.2.3
+    environment:
+      EG_PORT: "8888"
+      EG_LOG_LEVEL: INFO
+      EG_KERNEL_WHITELIST: "['spark_python_yarn_cluster']"
+      HADOOP_CONF_DIR: /etc/hadoop/conf
+      YARN_CONF_DIR: /etc/hadoop/conf
+    volumes:
+      - ./enterprise-gateway/kernel-py-spark-yarn.json:/usr/local/share/jupyter/kernels/spark_python_yarn_cluster/kernel.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8888/api/kernelspecs')\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  postgres:
+    image: postgres:16-alpine@sha256:a0aa83bb6b608d6d3471e79745b6be0fd25f09d1ae6a2ad87bb4b0074816ffbf
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dm}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-dm}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/01-create-airflow-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dm} -d ${POSTGRES_DB:-dm}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  platform_data:
+  hub_data:
+
+networks:
+  default:
+    name: dm-platform

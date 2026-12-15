@@ -1,0 +1,4 @@
+node_modules/
+lib/
+dm-platform-sql-workbench/
+*.tsbuildinfo

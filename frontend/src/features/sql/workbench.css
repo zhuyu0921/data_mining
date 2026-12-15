@@ -1,0 +1,29 @@
+.sql-chart {
+  display: grid;
+  gap: 0.45rem;
+  margin: 1rem 0 0;
+  padding: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+}
+
+.sql-chart figcaption {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.sql-chart-row {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(8rem, 1fr) 4rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.sql-chart-row strong { text-align: right; font-variant-numeric: tabular-nums; }
+.sql-chart-track { position: relative; height: 1rem; border-radius: 0.25rem; background: color-mix(in srgb, var(--border) 40%, transparent); }
+.sql-chart-track::after { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--muted); opacity: 0.7; }
+.sql-chart-bar { position: absolute; top: 0.15rem; height: 0.7rem; border-radius: 0.2rem; }
+.sql-chart-bar.positive { background: var(--accent); }
+.sql-chart-bar.negative { background: var(--danger); }

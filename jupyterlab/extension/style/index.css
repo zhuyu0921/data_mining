@@ -1,0 +1,222 @@
+.sql-workbench {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  box-sizing: border-box;
+  font-family: var(--jp-ui-font-family);
+  color: var(--jp-ui-font-color1);
+  height: 100%;
+  overflow: auto;
+}
+
+.sql-workbench__title,
+.sql-workbench__subtitle {
+  margin: 0;
+}
+
+.sql-workbench__title {
+  font-size: 1.25rem;
+}
+
+.sql-workbench__subtitle {
+  font-size: 1rem;
+  margin-bottom: 8px;
+}
+
+.sql-workbench__controls,
+.sql-workbench__save-controls,
+.sql-workbench__reopen-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.sql-workbench__field,
+.sql-workbench__editor-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 220px;
+}
+
+.sql-workbench__field span,
+.sql-workbench__editor-label span {
+  font-size: 0.875rem;
+}
+
+.sql-workbench__field select,
+.sql-workbench__field input,
+.sql-workbench__editor {
+  font-family: var(--jp-ui-font-family);
+  font-size: 1rem;
+  min-height: 40px;
+  padding: 6px 8px;
+  box-sizing: border-box;
+  background: var(--jp-input-background, #ffffff);
+  color: var(--jp-ui-font-color1);
+  border: 1px solid var(--jp-border-color1, #e0e0e0);
+  border-radius: 2px;
+}
+
+.sql-workbench__editor {
+  resize: vertical;
+  min-height: 180px;
+  font-family: var(--jp-code-font-family);
+  line-height: 1.4;
+}
+
+.sql-workbench__toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.sql-workbench__button {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--jp-border-color1, #e0e0e0);
+  border-radius: 2px;
+  background: var(--jp-layout-color1, #ffffff);
+  color: var(--jp-ui-font-color1);
+  cursor: pointer;
+}
+
+.sql-workbench__button--primary {
+  background: var(--jp-brand-color1, #2196f3);
+  border-color: var(--jp-brand-color1, #2196f3);
+  color: #ffffff;
+}
+
+.sql-workbench__button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sql-workbench__button:focus-visible,
+.sql-workbench__field select:focus-visible,
+.sql-workbench__field input:focus-visible,
+.sql-workbench__editor:focus-visible,
+.sql-workbench-results__page-button:focus-visible {
+  outline: 2px solid var(--jp-brand-color1, #2196f3);
+  outline-offset: 2px;
+}
+
+.sql-workbench__readonly,
+.sql-workbench__error,
+.sql-workbench__load-error,
+.sql-workbench__saved {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 2px;
+}
+
+.sql-workbench__readonly,
+.sql-workbench__load-error {
+  background: var(--jp-warn-color0, #fff3e0);
+  color: var(--jp-ui-font-color1);
+}
+
+.sql-workbench__error {
+  background: var(--jp-error-color0, #ffebee);
+  color: var(--jp-error-color1, #b71c1c);
+}
+
+.sql-workbench__saved {
+  background: var(--jp-success-color0, #e8f5e9);
+  color: var(--jp-ui-font-color1);
+}
+
+.sql-workbench__loading {
+  padding: 16px 0;
+}
+
+.sql-workbench-results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sql-workbench-results__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.sql-workbench-results__truncated {
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--jp-warn-color0, #fff3e0);
+  font-size: 0.875rem;
+}
+
+.sql-workbench-results__pager {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-left: auto;
+}
+
+.sql-workbench-results__page-button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--jp-border-color1, #e0e0e0);
+  border-radius: 2px;
+  background: var(--jp-layout-color1, #ffffff);
+  color: var(--jp-ui-font-color1);
+  cursor: pointer;
+}
+
+.sql-workbench-results__page-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sql-workbench-results__table-wrap {
+  overflow: auto;
+  border: 1px solid var(--jp-border-color1, #e0e0e0);
+  border-radius: 2px;
+}
+
+.sql-workbench-results__table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.875rem;
+}
+
+.sql-workbench-results__table th,
+.sql-workbench-results__table td {
+  padding: 6px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--jp-border-color2, #f0f0f0);
+  white-space: nowrap;
+}
+
+.sql-workbench-results__table th {
+  background: var(--jp-layout-color2, #fafafa);
+  position: sticky;
+  top: 0;
+}
+
+.sql-workbench-results--empty {
+  padding: 16px;
+  color: var(--jp-ui-font-color2);
+}
+
+@media (max-width: 600px) {
+  .sql-workbench {
+    padding: 12px;
+  }
+
+  .sql-workbench__field {
+    min-width: 100%;
+  }
+
+  .sql-workbench__field select,
+  .sql-workbench__field input,
+  .sql-workbench__editor {
+    font-size: 16px;
+  }
+}
